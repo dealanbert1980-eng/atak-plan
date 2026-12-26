@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#163c65"/>
+  <circle cx="256" cy="256" r="206" fill="#fff"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#20b5df" stroke-width="18"/>
+  <path d="M92 352c75-65 180-71 328 18-56-103-149-168-255-129-50 18-58 59-73 111z" fill="#2875bc"/>
+  <path d="M118 332c75-48 152-51 238-5" fill="none" stroke="#e6a91a" stroke-width="18" stroke-linecap="round"/>
+  <text x="256" y="292" text-anchor="middle" font-family="Arial,sans-serif" font-size="122" font-weight="800" fill="#f25c19">AT-AK</text>
+  <circle cx="256" cy="154" r="45" fill="#e30a17"/>
+  <path d="M256 116v76M218 154h76" stroke="#fff" stroke-width="12"/>
+</svg>

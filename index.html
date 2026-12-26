@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#163c65">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AT-AK Plan">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <title>AT-AK Yıllık ve Günlük Planlar</title>
+  <style>
+    :root{--navy:#163c65;--blue:#2875bc;--pale:#eef3f8;--line:#d5e0eb}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18324b;background:var(--pale);padding-bottom:env(safe-area-inset-bottom)}
+    header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:14px}
+    header img{width:58px;height:58px;border-radius:16px;background:#fff;object-fit:contain}
+    header h1{font-size:20px;margin:0;line-height:1.15}
+    header p{margin:4px 0 0;color:#dce9f5;font-size:13px}
+    nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;position:sticky;top:0;z-index:5;background:var(--navy)}
+    nav button{min-height:44px;border:0;border-radius:8px;background:#fff;color:var(--navy);font-weight:700}
+    main{max-width:1050px;margin:auto;padding:14px}
+    section{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+    section.active{display:block}
+    h2{margin:0 0 14px;font-size:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    label{font-size:13px;font-weight:700}
+    input,select,textarea,button.action{width:100%;margin-top:6px;border:1px solid #b8c9da;border-radius:8px;padding:11px;font:inherit}
+    button.action{width:auto;background:var(--blue);color:#fff;font-weight:700;border:0}
+    button.secondary{background:#e8eff6;color:var(--navy)}
+    textarea{min-height:86px}
+    .card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#f8fbff}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd8e4;padding:8px;vertical-align:top}th{background:#dce9f5}
+    .week{display:flex;overflow:auto;gap:10px;scroll-snap-type:x mandatory}.week article{min-width:min(720px,92vw);scroll-snap-align:start}
+    .install{display:none;margin:10px;padding:12px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+    .install button{border:0;border-radius:8px;padding:10px 12px;background:var(--navy);color:#fff;font-weight:700}
+    @media(max-width:600px){header h1{font-size:16px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.week article{min-width:92vw}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header><img src="icon-192.png" alt="AT-AK"><div><h1>AT-AK Yıllık ve Günlük Planlar</h1><p>Türkiye Yüzyılı Maarif Modeli</p></div></header>
+  <div class="install" id="install"><b>AT-AK’ı iPhone’a ekleyin</b><br><small>Safari’de Paylaş → Ana Ekrana Ekle.</small></div>
+  <nav><button onclick="openTab('weekly')">Haftalık Plan</button><button onclick="openTab('setup')">Veri Girişi</button><button onclick="openTab('annual')">Yıllık Plan</button><button onclick="openTab('daily')">Günlük Plan</button></nav>
+  <main>
+    <section id="weekly" class="active"><h2>Haftalık Plan</h2><div class="grid"><label>Sınıf<select id="grade"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label></div><div class="week" id="weeks"></div></section>
+    <section id="setup"><h2>Veri Girişi</h2><div class="grid">
+      <label>Okul Adı<input id="school" value="Atakum Ortaokulu"></label>
+      <label>Branş<select id="branch"><option selected>Matematik</option><option>Fen Bilimleri</option><option>Türkçe</option></select></label>
+      <label>Öğretmenler<textarea id="teachers"></textarea></label>
+      <label>Okul Başlangıcı<input id="start" type="date" value="2026-09-14"></label>
+      <label>Okul Bitişi<input id="end" type="date" value="2027-06-25"></label>
+    </div><p><button class="action" onclick="savePlan()">Kaydet</button> <button class="action secondary" onclick="exportPlan()">Yedek İndir</button></p></section>
+    <section id="annual"><h2>Yıllık Plan Özeti</h2><div id="annualTable" class="card"></div></section>
+    <section id="daily"><h2>Günlük Ders Planı</h2><div id="dailyPlan" class="card"></div></section>
+  </main>
+  <script>
+    const $=id=>document.getElementById(id),store='atak-ios-plan';
+    function openTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id))}
+    function savePlan(){let o={};document.querySelectorAll('#setup input,#setup textarea,#setup select').forEach(x=>o[x.id]=x.value);localStorage.setItem(store,JSON.stringify(o));renderAll();alert('Plan kaydedildi')}
+    function exportPlan(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({plan:localStorage.getItem(store)||'{}'},null,2)],{type:'application/json'}));a.download='AT-AK-yedek.json';a.click()}
+    function renderAll(){let saved={};try{saved=JSON.parse(localStorage.getItem(store)||'{}')}catch(e){}for(let [k,v] of Object.entries(saved))if($(k))$(k).value=v;let g=$('grade').value||'6',weeks=['1. Hafta','2. Hafta','3. Hafta','4. Hafta','5. Hafta','6. Hafta','7. Hafta','8. Hafta'];$('weeks').innerHTML=weeks.map((w,i)=>`<article class="card"><h3>${w}</h3><p><b>${g}. Sınıf Matematik</b></p><p>Öğrenme çıktıları, içerik ve süreç bileşenleri için öğretim programı verisi eklenebilir.</p></article>`).join('');$('annualTable').innerHTML='<table><tr><th>Hafta</th><th>Sınıf</th><th>Ders</th><th>Not</th></tr>'+weeks.map((w,i)=>`<tr><td>${i+1}</td><td>${g}</td><td>Matematik</td><td>Plan düzenlenebilir</td></tr>`).join('')+'</table>';$('dailyPlan').innerHTML=`<table><tr><th>Alan</th><th>İçerik</th></tr><tr><td>Sınıf / Ders</td><td>${g}. sınıf — Matematik</td></tr><tr><td>Öğrenme çıktıları</td><td>Seçili haftaya göre düzenlenir.</td></tr><tr><td>Değerlendirme</td><td>Gözlem, çalışma kâğıdı veya performans görevi.</td></tr></table>`}
+    $('grade').addEventListener('change',renderAll);renderAll();
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  </script>
+</body>
+</html>
